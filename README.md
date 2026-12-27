@@ -1,38 +1,41 @@
-# sv
+# Piko
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Find manga and read it for free, legally. Piko lists 27 popular manga, each with a button to read it:
 
-## Creating a project
+- **Give My Regards to Black Jack** by Shuho Sato opens right in Piko (volume 1, 7 chapters)
+- The others open on VIZ, their official English publisher
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Features
 
-```bash
-# create a new project in the current directory
-npx sv create
+- Search by title or genre, with covers and stories from the [Kitsu](https://kitsu.app) API
+- A right-to-left manga reader: two pages side by side on a computer, one on a phone
+- Turn pages with the arrow keys, taps or swipes, or switch to scrolling
+- Reading progress, bookmarks and saved manga, kept in the browser without an account
 
-# create a new project in my-app
-npx sv create my-app
-```
+Built with React, TypeScript, Vite and Tailwind CSS.
 
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Run it
 
 ```bash
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+yarn install
+yarn dev
 ```
 
-## Building
+`yarn test` runs the tests. `yarn build` checks the types and builds the site into `dist`.
 
-To create a production version of your app:
+## How it works
 
-```bash
-npm run build
-```
+- `src/catalog.ts` is the list of manga, with each one's Kitsu number and official link.
+- `src/kitsu.ts` gets the covers, stories and genres from Kitsu. If Kitsu can't be reached, the list
+  still works without them.
+- `src/blackJack.ts` knows the chapters, and which pages face each other.
+- `src/library.ts` holds the rules for progress, bookmarks and saved manga, and `src/useLibrary.ts`
+  stores them in the browser.
+- `src/pages/ReaderPage.tsx` is the reader.
+- `scripts/prepare-manga.mjs` turned the official PDF into web pages.
 
-You can preview the production build with `npm run preview`.
+## Credits
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+"Give My Regards to Black Jack", SHUHO SATO, is shared under the author's
+[free use terms](https://densho810.com/free/). Manga details come from Kitsu. Covers belong to their
+authors and publishers. Piko isn't connected to Kitsu, VIZ or any publisher.

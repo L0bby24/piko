@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+@theme {
+	--font-sans: 'Figtree Variable', system-ui, sans-serif;
+	--color-page: #131417;
+	--color-panel: #1d1f24;
+	--color-raised: #2a2d34;
+	--color-line: #343841;
+	--color-ink: #f1f0ec;
+	--color-soft: #a9acb5;
+	--color-carrot: #ff8b3d;
+	--color-carrot-light: #ffa566;
+}
+
+@layer base {
+	html {
+		color-scheme: dark;
+		background: var(--color-page);
+		color: var(--color-ink);
+	}
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
+	}
+	button:not(:disabled) {
+		cursor: pointer;
+	}
+	:focus-visible {
+		outline: 2px solid var(--color-carrot);
+		outline-offset: 2px;
+	}
+}
+
+@utility button-main {
+	@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-carrot px-5 font-semibold text-page transition-colors hover:bg-carrot-light;
+}
+
+@utility button-plain {
+	@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-raised px-4 font-medium transition-colors hover:bg-line;
+}
+
+@utility button-icon {
+	@apply grid size-11 shrink-0 place-items-center rounded-lg transition-colors hover:bg-raised;
+}
+
+@utility text-link {
+	@apply underline decoration-carrot underline-offset-4 hover:text-carrot-light;
+}
