@@ -1,6 +1,9 @@
+/** Turning pages from right to left or left to right, or one long strip to scroll down. */
+export type Layout = 'rtl' | 'ltr' | 'strip';
+
 /** Everything Piko remembers for the reader. Pages are counted from 0. */
 export type Library = {
-	layout: 'pages' | 'scroll';
+	layout: Layout;
 	/** Slugs of the manga saved to read later, newest first. */
 	saved: string[];
 	/** Black Jack chapters, by chapter number. */
@@ -8,7 +11,7 @@ export type Library = {
 	bookmarks: { chapter: number; page: number; at: number }[];
 };
 
-export const emptyLibrary: Library = { layout: 'pages', saved: [], progress: {}, bookmarks: [] };
+export const emptyLibrary: Library = { layout: 'rtl', saved: [], progress: {}, bookmarks: [] };
 
 /**
  * Remembers the page. "lastShown" is the last page on the screen, which can be one further when
@@ -68,12 +71,18 @@ export function nextToRead(library: Library, chapterNumbers: number[]) {
 	return { chapter: following, page: saved && !saved.finished ? saved.page : 0 };
 }
 
+function parseLayout(layout: unknown): Layout {
+	// Older versions of Piko called the long strip "scroll".
+	if (layout === 'strip' || layout === 'scroll') return 'strip';
+	return layout === 'ltr' ? 'ltr' : 'rtl';
+}
+
 /** Reads saved data, ignoring anything missing or damaged. */
 export function parseLibrary(text: string | null): Library {
 	try {
 		const saved = JSON.parse(text ?? '{}') as Partial<Library> | null;
 		return {
-			layout: saved?.layout === 'scroll' ? 'scroll' : 'pages',
+			layout: parseLayout(saved?.layout),
 			saved: Array.isArray(saved?.saved) ? saved.saved : [],
 			progress: saved?.progress && typeof saved.progress === 'object' ? { ...saved.progress } : {},
 			bookmarks: Array.isArray(saved?.bookmarks) ? saved.bookmarks : []

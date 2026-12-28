@@ -144,3 +144,12 @@ describe('the manga list', () => {
 		expect(details.get(57)?.genres).toEqual([]);
 	});
 });
+
+it('keeps the reading mode, including the names older versions used', () => {
+	const layoutOf = (layout: unknown) => parseLibrary(JSON.stringify({ layout })).layout;
+	expect(layoutOf('ltr')).toBe('ltr');
+	expect(layoutOf('strip')).toBe('strip');
+	expect(layoutOf('scroll')).toBe('strip');
+	expect(layoutOf('pages')).toBe('rtl');
+	expect(layoutOf('sideways')).toBe('rtl');
+});

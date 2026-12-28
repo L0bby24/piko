@@ -8,8 +8,9 @@ Find manga and read it for free, legally. Piko lists 27 popular manga, each with
 ## Features
 
 - Search by title or genre, with covers and stories from the [Kitsu](https://kitsu.app) API
-- A right-to-left manga reader: two pages side by side on a computer, one on a phone
-- Turn pages with the arrow keys, taps or swipes, or switch to scrolling
+- A manga reader with three modes: right to left, left to right, or one long strip
+- Two pages side by side on a computer, one on a phone
+- Turn pages with the arrow keys, taps or swipes
 - Reading progress, bookmarks and saved manga, kept in the browser without an account
 
 Built with React, TypeScript, Vite and Tailwind CSS.

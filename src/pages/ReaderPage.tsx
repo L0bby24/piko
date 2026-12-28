@@ -1,12 +1,4 @@
-import {
-	ArrowLeft,
-	Bookmark,
-	BookmarkCheck,
-	BookOpen,
-	ChevronLeft,
-	ChevronRight,
-	Rows2
-} from 'lucide-react';
+import { ArrowLeft, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
 	useEffect,
 	useLayoutEffect,
@@ -17,6 +9,7 @@ import {
 } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Credit } from '../components/Credit';
+import { LayoutMenu } from '../components/LayoutMenu';
 import { PagePicture } from '../components/PagePicture';
 import {
 	BLACK_JACK,
@@ -65,7 +58,8 @@ function Reader({ chapter, asked }: { chapter: Chapter; asked: string | null }) 
 	const library = useLibrary();
 	const navigate = useNavigate();
 	const wide = useWideScreen();
-	const scrolling = library.layout === 'scroll';
+	const scrolling = library.layout === 'strip';
+	const rightToLeft = library.layout === 'rtl';
 	const total = pageCount(chapter);
 	const lastPage = total - 1;
 	const following = findChapter(chapter.number + 1);
@@ -136,12 +130,12 @@ function Reader({ chapter, asked }: { chapter: Chapter; asked: string | null }) 
 		else pageElements.current[target]?.scrollIntoView();
 	}
 
-	// Manga reads from right to left, so the left arrow goes forward.
+	// Read from right to left, the left arrow goes forward. Otherwise the right arrow does.
 	useEffect(() => {
 		function onKey(event: KeyboardEvent) {
 			if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
-			if (event.key === 'ArrowLeft') move(1);
-			else if (event.key === 'ArrowRight') move(-1);
+			if (event.key === 'ArrowLeft') move(rightToLeft ? 1 : -1);
+			else if (event.key === 'ArrowRight') move(rightToLeft ? -1 : 1);
 			else return;
 			event.preventDefault();
 		}
@@ -173,7 +167,7 @@ function Reader({ chapter, asked }: { chapter: Chapter; asked: string | null }) 
 		const across = finger.clientX - start.x;
 		const down = finger.clientY - start.y;
 		if (Math.abs(across) < 50 || Math.abs(across) < Math.abs(down) * 1.5) return;
-		move(across > 0 ? 1 : -1);
+		move(across > 0 === rightToLeft ? 1 : -1);
 	}
 
 	const picture = (index: number, eager: boolean) => (
@@ -192,7 +186,9 @@ function Reader({ chapter, asked }: { chapter: Chapter; asked: string | null }) 
 			disabled={atEnd && !following}
 			onClick={() => move(1)}
 		>
-			<ChevronLeft className="size-5" aria-hidden /> {atEnd && following ? 'Next chapter' : 'Next'}
+			{rightToLeft && <ChevronLeft className="size-5" aria-hidden />}
+			{atEnd && following ? 'Next chapter' : 'Next'}
+			{!rightToLeft && <ChevronRight className="size-5" aria-hidden />}
 		</button>
 	);
 	const previousButton = (
@@ -202,10 +198,12 @@ function Reader({ chapter, asked }: { chapter: Chapter; asked: string | null }) 
 			disabled={position === 0}
 			onClick={() => move(-1)}
 		>
-			Previous <ChevronRight className="size-5" aria-hidden />
+			{!rightToLeft && <ChevronLeft className="size-5" aria-hidden />}
+			Previous
+			{rightToLeft && <ChevronRight className="size-5" aria-hidden />}
 		</button>
 	);
-	const layoutName = scrolling ? 'Turn pages' : 'Scroll down the pages';
+	const forwardSide = rightToLeft ? 'left' : 'right';
 
 	return (
 		<>
@@ -231,21 +229,7 @@ function Reader({ chapter, asked }: { chapter: Chapter; asked: string | null }) 
 							of {total}
 						</p>
 					</div>
-					<button
-						type="button"
-						className="button-icon"
-						aria-label={layoutName}
-						title={layoutName}
-						onClick={() =>
-							updateLibrary((now) => ({ ...now, layout: scrolling ? 'pages' : 'scroll' }))
-						}
-					>
-						{scrolling ? (
-							<BookOpen className="size-5" aria-hidden />
-						) : (
-							<Rows2 className="size-5" aria-hidden />
-						)}
-					</button>
+					<LayoutMenu layout={library.layout} />
 					<button
 						type="button"
 						className="button-icon"
@@ -265,9 +249,9 @@ function Reader({ chapter, asked }: { chapter: Chapter; asked: string | null }) 
 						)}
 					</button>
 				</div>
-				{/* The bar grows from the right, the way the pages turn. */}
+				{/* The bar grows the way the pages turn. */}
 				<div
-					className="absolute right-0 bottom-[-1px] h-0.5 bg-carrot"
+					className={`absolute bottom-[-1px] h-0.5 bg-carrot ${rightToLeft ? 'right-0' : 'left-0'}`}
 					style={{ width: `${((lastShown + 1) / total) * 100}%` }}
 				/>
 			</header>
@@ -290,7 +274,9 @@ function Reader({ chapter, asked }: { chapter: Chapter; asked: string | null }) 
 				) : (
 					<div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
 						{/* On a wide screen, both pages fit the height of the window. */}
-						<div className="relative mx-auto flex max-w-3xl flex-row-reverse lg:landscape:max-w-[calc((100dvh-3.6rem)*2000/1414)]">
+						<div
+							className={`relative mx-auto flex max-w-3xl lg:landscape:max-w-[calc((100dvh-3.6rem)*2000/1414)] ${rightToLeft ? 'flex-row-reverse' : ''}`}
+						>
 							{open.map((index) => (
 								<div key={index} className="mx-auto w-full lg:landscape:w-1/2">
 									{picture(index, true)}
@@ -300,25 +286,27 @@ function Reader({ chapter, asked }: { chapter: Chapter; asked: string | null }) 
 								type="button"
 								tabIndex={-1}
 								aria-hidden
-								onClick={() => move(1)}
+								onClick={() => move(rightToLeft ? 1 : -1)}
 								className="absolute inset-y-0 left-0 w-1/2 cursor-w-resize"
 							/>
 							<button
 								type="button"
 								tabIndex={-1}
 								aria-hidden
-								onClick={() => move(-1)}
+								onClick={() => move(rightToLeft ? -1 : 1)}
 								className="absolute inset-y-0 right-0 w-1/2 cursor-e-resize"
 							/>
 						</div>
 						<div className="mx-auto mt-4 flex max-w-3xl items-center justify-between gap-3 px-4">
-							{nextButton}
-							{previousButton}
+							{rightToLeft ? nextButton : previousButton}
+							{rightToLeft ? previousButton : nextButton}
 						</div>
 						{position === 0 && (
 							<p className="mt-4 px-4 text-center text-soft">
-								Manga reads from right to left. Tap the left side of the page
-								<span className="hidden lg:inline"> or press the left arrow key</span> to go on.
+								{rightToLeft && 'Manga reads from right to left. '}Tap the {forwardSide} side of the
+								page
+								<span className="hidden lg:inline"> or press the {forwardSide} arrow key</span> to
+								go on.
 							</p>
 						)}
 					</div>
