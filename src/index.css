@@ -14,7 +14,12 @@
 }
 
 @layer base {
+	:root {
+		--site-width: max(72rem, 82vw);
+	}
 	html {
+		/* Everything grows a little on big screens: 16px up to a laptop, 20px at 2K, 24px at 4K. */
+		font-size: clamp(1rem, 0.68rem + 0.357vw, 1.5rem);
 		color-scheme: dark;
 		background: var(--color-page);
 		color: var(--color-ink);

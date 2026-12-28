@@ -44,7 +44,7 @@ export function ReaderPage() {
 	const chapter = /^\d+$/.test(number) ? findChapter(Number(number)) : undefined;
 	if (!chapter) {
 		return (
-			<main className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+			<main className="mx-auto max-w-(--site-width) px-4 py-12 sm:px-6">
 				<NotFoundPage />
 			</main>
 		);
@@ -209,7 +209,7 @@ function Reader({ chapter, asked }: { chapter: Chapter; asked: string | null }) 
 		<>
 			<title>{`${chapter.title} | Piko`}</title>
 			<header className="sticky top-0 z-20 border-b border-line bg-page">
-				<div className="mx-auto flex h-14 max-w-6xl items-center gap-1 px-1.5 sm:gap-2 sm:px-4">
+				<div className="mx-auto flex h-14 max-w-(--site-width) items-center gap-1 px-1.5 sm:gap-2 sm:px-4">
 					<Link
 						to={mangaPath(BLACK_JACK.slug)}
 						className="button-icon"

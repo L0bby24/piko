@@ -33,7 +33,7 @@ export function LayoutMenu({ layout }: { layout: Layout }) {
 				role="group"
 				aria-label="Reading mode"
 				className="w-72 rounded-xl border border-line bg-panel p-1.5 text-ink"
-				style={{ inset: '3.75rem max(0.5rem, calc(50% - 35rem)) auto auto' }}
+				style={{ inset: '3.75rem max(0.5rem, calc(50% - var(--site-width) / 2 + 1rem)) auto auto' }}
 			>
 				{layouts.map(({ id, name, about, Icon }) => (
 					<button
